@@ -1,9 +1,10 @@
-#+title: nullutil
 #+author: conao3
 
-[[https://github.com/conao3/nullutil/blob/master/LICENSE][https://img.shields.io/github/license/conao3/nullutil.svg?style=flat-square]]
-[[https://github.com/conao3/nullutil/releases][https://img.shields.io/github/tag/conao3/nullutil.svg?style=flat-square]]
-[[https://github.com/conao3/nullutil/actions][https://github.com/conao3/nullutil/actions/workflows/test.yml/badge.svg]]
+#+html: <p align="center"><img src="docs/assets/banner.png" alt="nullutil: Small Python helpers for safe access to values that may be None" width="880"></p>
+#+html: <p align="center"><strong>Small Python helpers for safe access to values that may be None</strong></p>
+#+html: <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/nullutil" alt="License"></a> <a href="https://github.com/conao3/nullutil/stargazers"><img src="https://img.shields.io/github/stars/conao3/nullutil?style=flat" alt="GitHub stars"></a></p>
+#+html: <p align="center"><a href="#features">Features</a> | <a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+#+html: <h1>nullutil</h1>
 
 Null-safe utilities for Python. Provides concise operators for null coalescing and optional chaining, inspired by modern language features like TypeScript's =??= and =?.= operators.
 
