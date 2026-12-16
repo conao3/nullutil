@@ -1,54 +1,58 @@
-"""Nullutil: nullutil for Python."""
+"""Null-safe building blocks that distinguish None from other falsy values."""
+
+_NO_DEFAULT = object()
 
 
-# Null Coalesce
-# This means:
-#     lhs ?? rhs
 def qq(lhs, rhs):
+    """Return lhs unless it is None; otherwise return rhs."""
     return lhs if lhs is not None else rhs
 
 
-# Safty Access
-# This means:
-#     instance?.member
-#     instance?.member(*params)
+def qq_lazy(lhs, factory):
+    """Return lhs unless it is None; otherwise call factory with no arguments."""
+    return lhs if lhs is not None else factory()
+
+
 def q_(instance, member, params=None):
+    """Read a member or call it with params if instance is not None."""
     if instance is None:
         return None
-    else:
-        m = getattr(instance, member)
-        if params is None:
-            return m
-        elif isinstance(params, dict):
-            return m(**params)
-        elif isinstance(params, list) or isinstance(params, tuple):
-            return m(*params)
-        else:
-            return m(params)
-# This means:
-#     instance?[index]
-def qL7(collection, index):
-    return collection[index] if collection is not None else None
 
-
-# Safety Evalate (do Syntax)
-# This means:
-#     params?.let{expression}
-#     do
-#         p0 <- params[0]
-#         p1 <- params[1]
-#         ...
-#         return expression(p0, p1, ...)
-def q_let(params, expression):
+    value = getattr(instance, member)
+    if params is None:
+        return value
     if isinstance(params, dict):
-        for param in params.values():
-            if param is None:
-                return None
+        return value(**params)
+    if isinstance(params, (list, tuple)):
+        return value(*params)
+    return value(params)
+
+
+def qL7(collection, index, *, default=_NO_DEFAULT):
+    """Read an item, optionally returning a default for None or a missing item.
+
+    Without a default, a None collection returns None and missing items raise
+    the original KeyError or IndexError. A present item is returned as-is,
+    including None.
+    """
+    if collection is None:
+        return None if default is _NO_DEFAULT else default
+    try:
+        return collection[index]
+    except (KeyError, IndexError):
+        if default is _NO_DEFAULT:
+            raise
+        return default
+
+
+def q_let(params, expression):
+    """Evaluate expression only when its supplied arguments are not None."""
+    if isinstance(params, dict):
+        if any(param is None for param in params.values()):
+            return None
         return expression(**params)
-    elif isinstance(params, list) or isinstance(params, tuple):
-        for param in params:
-            if param is None:
-                return None
+    if isinstance(params, (list, tuple)):
+        if any(param is None for param in params):
+            return None
         return expression(*params)
-    else:
-        return expression(params) if params is not None else None
+    return expression(params) if params is not None else None

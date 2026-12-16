@@ -3,7 +3,7 @@
 #+html: <p align="center"><img src="docs/assets/banner.png" alt="nullutil: Small Python helpers for safe access to values that may be None" width="880"></p>
 #+html: <p align="center"><strong>Small Python helpers for safe access to values that may be None</strong></p>
 #+html: <p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/nullutil" alt="License"></a> <a href="https://github.com/conao3/nullutil/stargazers"><img src="https://img.shields.io/github/stars/conao3/nullutil?style=flat" alt="GitHub stars"></a></p>
-#+html: <p align="center"><a href="#features">Features</a> | <a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#license">License</a></p>
+#+html: <p align="center"><a href="#features">Features</a> | <a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#development">Development</a> | <a href="#license">License</a></p>
 #+html: <h1>nullutil</h1>
 
 Null-safe utilities for Python. Provides concise operators for null coalescing and optional chaining, inspired by modern language features like TypeScript's =??= and =?.= operators.
@@ -13,21 +13,25 @@ Null-safe utilities for Python. Provides concise operators for null coalescing a
 - [[#installation][Installation]]
 - [[#usage][Usage]]
   - [[#null-coalescing-qq][Null Coalescing (qq)]]
+  - [[#lazy-coalescing-qq_lazy][Lazy Coalescing (qq_lazy)]]
   - [[#safe-access-q_][Safe Access (q_)]]
   - [[#safe-index-access-ql7][Safe Index Access (qL7)]]
   - [[#safe-evaluation-q_let][Safe Evaluation (q_let)]]
+- [[#development][Development]]
 - [[#license][License]]
 - [[#author][Author]]
 - [[#acknowledgments][Acknowledgments]]
 
 * Features
 
-- *Null Coalescing*: Provide default values when encountering =None=
+- *Null Coalescing*: Supply a value or compute a fallback only when needed
 - *Safe Member Access*: Access object attributes and call methods without =None= checks
-- *Safe Index Access*: Access collection elements without worrying about =None= collections
+- *Safe Index Access*: Access items in optional collections and opt in to a fallback for missing items
 - *Safe Evaluation*: Execute expressions only when all parameters are non-None
 
 * Installation
+
+Requires Python 3.11 or later. There are no runtime dependencies.
 
 #+begin_src bash
 pip install nullutil
@@ -43,7 +47,7 @@ poetry add nullutil
 
 ** Null Coalescing (qq)
 
-The =qq= function implements the null coalescing pattern (equivalent to =??= in other languages):
+The =qq= function returns the first value unless it is =None=. Other falsy values, such as =0=, =False=, and empty lists, are returned unchanged.
 
 #+begin_src python
 from nullutil import qq
@@ -53,6 +57,17 @@ value = qq(potentially_none_value, "default")
 
 # Practical example
 username = qq(user.get("name"), "Anonymous")
+#+end_src
+
+** Lazy Coalescing (qq_lazy)
+
+Python evaluates both arguments to =qq= before calling it. Pass a zero-argument callable to =qq_lazy= when the fallback should be computed only if the first value is =None=.
+
+#+begin_src python
+from nullutil import qq_lazy
+
+assert qq_lazy("saved", lambda: "computed") == "saved"
+assert qq_lazy(None, lambda: "computed") == "computed"
 #+end_src
 
 ** Safe Access (q_)
@@ -69,7 +84,10 @@ name = q_(user, "name")  # Returns None if user is None
 result = q_(service, "fetch", ["arg1", "arg2"])  # Positional args as list
 result = q_(service, "fetch", {"key": "value"})  # Keyword args as dict
 result = q_(service, "process", single_arg)      # Single argument
+result = q_(service, "refresh", [])              # Call with no arguments
 #+end_src
+
+With no =params= (or with =params=None=), =q_= returns the attribute itself. To pass a literal =None= to a method, use =[None]=. If the instance is present, missing attributes and errors raised by methods are not suppressed.
 
 ** Safe Index Access (qL7)
 
@@ -83,9 +101,20 @@ first_item = qL7(items, 0)      # Returns None if items is None
 user_name = qL7(user_dict, "name")  # Works with dictionaries too
 #+end_src
 
+By default, =qL7= returns =None= for a =None= collection and propagates =KeyError= or =IndexError= from an ordinary lookup. Pass the =default= keyword to get a fallback for either a =None= collection or a missing item. Present values (even =None=) are unchanged, and other errors such as an invalid index type still raise.
+
+#+begin_src python
+from nullutil import qL7
+
+assert qL7({}, "name", default="Anonymous") == "Anonymous"
+assert qL7([], 0, default="empty") == "empty"
+assert qL7(None, 0, default=0) == 0
+assert qL7({"name": None}, "name", default="Anonymous") is None
+#+end_src
+
 ** Safe Evaluation (q_let)
 
-The =q_let= function executes an expression only when all parameters are non-None:
+The =q_let= function calls an expression only when all supplied arguments are non-None. Lists and tuples provide positional arguments, dictionaries provide keyword arguments, and other values are passed as one argument. This is a shallow check, so an argument may itself be a container that contains =None=.
 
 #+begin_src python
 from nullutil import q_let
@@ -98,6 +127,20 @@ result = q_let({"x": a, "y": b}, lambda x, y: x * y)
 
 # With single parameter
 result = q_let(value, lambda v: v.upper())
+#+end_src
+
+* Development
+
+Run the offline test suite with:
+
+#+begin_src bash
+make test
+#+end_src
+
+Without Make, run this from the repository root:
+
+#+begin_src bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 #+end_src
 
 * License

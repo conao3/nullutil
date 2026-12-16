@@ -6,11 +6,10 @@ repository = "https://github.com/conao3/nullutil"
 readme = "README.org"
 authors = ["Naoya Yamashita <conao3@gmail.com>"]
 license = "Apache-2.0"
+include = [{ path = "Makefile", format = "sdist" }, { path = "tests", format = "sdist" }]
 
 [tool.poetry.dependencies]
 python = "^3.11"
-
-[tool.poetry.dev-dependencies]
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
