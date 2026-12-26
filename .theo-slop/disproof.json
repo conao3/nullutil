@@ -1,0 +1,25 @@
+{
+  "stage": 2,
+  "base": "c6c51d0a3807f7ca78aac02e3829c4ec78d22a8a",
+  "counts": {"survived": 1, "disproved": 0, "vetoed": 0},
+  "audit_findings": 0,
+  "workflow_actions_lock_needed": false,
+  "findings": [
+    {
+      "source": ".theo-slop/10wh.md",
+      "location": "src/nullutil/main.py:55",
+      "status": "survived",
+      "recommendation": "Use an explicit positional loop with early return on param is None in q_let.",
+      "benchmark": {
+        "python": "CPython 3.12.14",
+        "input": "[0] * 65535 + [None]",
+        "order": "AB and BA alternating for 12 pairs",
+        "warmup_calls_per_variant": 5,
+        "calls_per_sample": 100,
+        "baseline_over_loop": [4.574, 4.197, 4.065, 5.275, 4.782, 4.216, 4.127, 4.122, 4.225, 4.262, 4.213, 4.182],
+        "median_speedup": 4.215
+      },
+      "tests_passed": {"baseline": 16, "in_memory_variant": 16}
+    }
+  ]
+}
