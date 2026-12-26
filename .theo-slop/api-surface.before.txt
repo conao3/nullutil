@@ -1,0 +1,8 @@
+nullutil.__version__ = '0.1.0'
+nullutil.__all__ = ['qL7', 'q_', 'q_let', 'qq', 'qq_lazy']
+nullutil.qL7(collection, index, *, default=_NO_DEFAULT) = nullutil.main.qL7
+nullutil.q_(instance, member, params=None) = nullutil.main.q_
+nullutil.q_let(params, expression) = nullutil.main.q_let
+nullutil.qq(lhs, rhs) = nullutil.main.qq
+nullutil.qq_lazy(lhs, factory) = nullutil.main.qq_lazy
+_NO_DEFAULT is a private sentinel distinct from None.

@@ -1,0 +1,19 @@
+{
+  "stage": 1,
+  "base": "a7103874df239134a63610998138179e69ee700b",
+  "files_read_in_full": [
+    "src/nullutil/__init__.py",
+    "src/nullutil/main.py",
+    "tests/test_nullutil.py"
+  ],
+  "counts": {
+    "vacuous_tests": 0,
+    "redundant_wrappers": 0,
+    "restating_comments": 0,
+    "dead_legacy_paths": 0,
+    "duplicated_logic": 0,
+    "fixed_sleeps": 0,
+    "bugs": 0
+  },
+  "findings": []
+}
