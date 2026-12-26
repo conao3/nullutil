@@ -52,7 +52,8 @@ def q_let(params, expression):
             return None
         return expression(**params)
     if isinstance(params, (list, tuple)):
-        if any(param is None for param in params):
-            return None
+        for param in params:
+            if param is None:
+                return None
         return expression(*params)
     return expression(params) if params is not None else None
